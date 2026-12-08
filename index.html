@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>IT Education — Образовательный портал</title>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        button, input, textarea {
+            font: inherit;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f172a, #312e81);
+            color: white;
+            padding: 28px 20px;
+        }
+
+        .header-content {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .brand-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.15);
+            font-size: 24px;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .brand-subtitle {
+            color: #c7d2fe;
+            font-size: 12px;
+        }
+
+        .hero {
+            padding: 15px 0 28px;
+        }
+
+        .hero-label {
+            display: inline-block;
+            color: #c7d2fe;
+            background: rgba(255,255,255,.1);
+            padding: 6px 13px;
+            border-radius: 30px;
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: clamp(28px, 5vw, 44px);
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+            max-width: 650px;
+            font-size: 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 21px;
+            font-weight: 750;
+            margin-bottom: 18px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(15,23,42,.035);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        input, textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            color: var(--text);
+            outline: none;
+            transition: .2s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+            background: white;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 105px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 22px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            margin-top: 18px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search {
+            max-width: 390px;
+        }
+
+        .counter {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .item-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            transition: .2s;
+            animation: appear .3s ease;
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(15,23,42,.07);
+            border-color: #c7d2fe;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: #eef2ff;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .card-number {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .item-card h3 {
+            font-size: 18px;
+            margin-bottom: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .item-card p {
+            font-size: 14px;
+            color: var(--muted);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .message.error {
+            background: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            display: block;
+        }
+
+        .message.success {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            display: block;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 55px 20px;
+            background: white;
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--radius);
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .empty h3 {
+            margin-bottom: 6px;
+        }
+
+        .empty p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+            grid-column: 1 / -1;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 28px 20px;
+            color: var(--muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .form-grid, .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .search {
+                max-width: none;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-content">
+        <div class="brand">
+            <div class="brand-icon">💻</div>
+            <div>
+                <div class="brand-name">IT EDUCATION</div>
+                <div class="brand-subtitle">Образовательная платформа</div>
+            </div>
+        </div>
+
+        <div class="hero">
+            <span class="hero-label">🚀 ОБРАЗОВАНИЕ И ТЕХНОЛОГИИ</span>
+            <h1>База знаний IT Education</h1>
+            <p>
+                Изучайте современные информационные технологии,
+                сохраняйте полезные материалы и делитесь знаниями.
+                Все записи доступны в единой базе данных.
+            </p>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section>
+        <h2 class="section-title">✏️ Добавить новую запись</h2>
+
+        <div class="panel">
+            <div id="message" class="message" role="status"></div>
+
+            <form id="addForm">
+                <div class="form-grid">
+
+                    <div class="field full">
+                        <label for="title">Название материала</label>
+                        <input
+                            type="text"
+                            id="title"
+                            placeholder="Введите название..."
+                            maxlength="150"
+                            required
+                        >
+                    </div>
+
+                    <div class="field full">
+                        <label for="details">Описание материала</label>
+                        <textarea
+                            id="details"
+                            placeholder="Введите подробное описание..."
+                            maxlength="5000"
+                            required
+                        ></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    + Добавить запись
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section>
+        <div class="toolbar">
+            <h2 class="section-title" style="margin:0">
+                📚 База материалов
+            </h2>
+
+            <div class="counter" id="counter">
+                Всего записей: 0
+            </div>
+        </div>
+
+        <div style="margin-bottom:20px">
+            <input
+                type="search"
+                id="searchInput"
+                class="search"
+                placeholder="🔍 Поиск по названию и описанию..."
+                aria-label="Поиск материалов"
+            >
+        </div>
+
+        <div class="cards" id="cards">
+            <div class="loading">Загрузка материалов...</div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    © 2026 IT Education — Образовательный портал
+    <br>
+    Создано с использованием Supabase
+</footer>
+
+<script>
+    // ==========================================
+    // 1. НАСТРОЙКИ SUPABASE
+    // ==========================================
+
+    const SUPABASE_URL = 'ВАШ_PROJECT_URL';
+    const SUPABASE_KEY = 'ВАШ_ANON_PUBLIC_KEY';
+
+    // ==========================================
+    // 2. ПОДКЛЮЧЕНИЕ К БАЗЕ ДАННЫХ
+    // ==========================================
+
+    let supabaseClient = null;
+    let allItems = [];
+
+    const cardsContainer = document.getElementById('cards');
+    const messageElement = document.getElementById('message');
+    const counterElement = document.getElementById('counter');
+    const searchInput = document.getElementById('searchInput');
+    const addForm = document.getElementById('addForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function showMessage(text, type = 'error') {
+        messageElement.textContent = text;
+        messageElement.className = 'message ' + type;
+
+        if (type === 'success') {
+            setTimeout(() => {
+                messageElement.className = 'message';
+            }, 4000);
+        }
+    }
+
+    function hideMessage() {
+        messageElement.className = 'message';
+        messageElement.textContent = '';
+    }
+
+    function initializeSupabase() {
+        if (!window.supabase) {
+            throw new Error('Не удалось загрузить библиотеку Supabase.');
+        }
+
+        if (
+            SUPABASE_URL === 'ВАШ_PROJECT_URL' ||
+            SUPABASE_KEY === 'ВАШ_ANON_PUBLIC_KEY' ||
+            !SUPABASE_URL ||
+            !SUPABASE_KEY
+        ) {
+            throw new Error(
+                'Укажите SUPABASE_URL и SUPABASE_KEY в настройках приложения.'
+            );
+        }
+
+        supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+    }
+
+    // ==========================================
+    // 3. ЗАГРУЗКА ЗАПИСЕЙ
+    // ==========================================
+
+    async function loadItems() {
+        cardsContainer.innerHTML =
+            '<div class="loading">Загрузка материалов...</div>';
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('items')
+                .select('id, title, details')
+                .order('id', { ascending: false });
+
+            if (error) throw error;
+
+            allItems = data || [];
+
+            renderItems(allItems);
+
+        } catch (error) {
+            console.error('Ошибка загрузки:', error);
+
+            cardsContainer.innerHTML = `
+                <div class="empty">
+                    <div class="empty-icon">⚠️</div>
+                    <h3>Не удалось загрузить записи</h3>
+                    <p>${escapeHTML(getErrorMessage(error))}</p>
+                </div>
+            `;
+
+            updateCounter(0);
+        }
+    }
+
+    // ==========================================
+    // 4. ОТОБРАЖЕНИЕ КАРТОЧЕК
+    // ==========================================
+
+    function renderItems(items) {
+        updateCounter(allItems.length);
+
+        if (items.length === 0) {
+            const isSearch = searchInput.value.trim() !== '';
+
+            cardsContainer.innerHTML = `
+                <div class="empty">
+                    <div class="empty-icon">
+                        ${isSearch ? '🔎' : '📂'}
+                    </div>
+                    <h3>
+                        ${isSearch
+                            ? 'Ничего не найдено'
+                            : 'Пока нет записей'}
+                    </h3>
+                    <p>
+                        ${isSearch
+                            ? 'Попробуйте изменить поисковый запрос.'
+                            : 'Добавьте первую запись в базу знаний.'}
+                    </p>
+                </div>
+            `;
+
+            return;
+        }
+
+        cardsContainer.innerHTML = items.map((item, index) => `
+            <article class="item-card">
+                <div class="card-top">
+                    <div class="card-icon">📘</div>
+                    <span class="card-number">
+                        ID: ${escapeHTML(item.id)}
+                    </span>
+                </div>
+
+                <h3>${escapeHTML(item.title)}</h3>
+
+                <p>${escapeHTML(item.details)}</p>
+            </article>
+        `).join('');
+    }
+
+    function updateCounter(count) {
+        counterElement.textContent = `Всего записей: ${count}`;
+    }
+
+    // ==========================================
+    // 5. ДОБАВЛЕНИЕ НОВОЙ ЗАПИСИ
+    // ==========================================
+
+    addForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        hideMessage();
+
+        const title = document.getElementById('title').value.trim();
+        const details = document.getElementById('details').value.trim();
+
+        if (!title || !details) {
+            showMessage('Заполните все поля формы.');
+            return;
+        }
+
+        if (!supabaseClient) {
+            showMessage('База данных не подключена.');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Добавление...';
+
+        try {
+            const { error } = await supabaseClient
+                .from('items')
+                .insert([
+                    {
+                        title: title,
+                        details: details
+                    }
+                ]);
+
+            if (error) throw error;
+
+            addForm.reset();
+
+            showMessage(
+                'Запись успешно добавлена!',
+                'success'
+            );
+
+            await loadItems();
+
+        } catch (error) {
+            console.error('Ошибка добавления:', error);
+
+            showMessage(
+                'Не удалось добавить запись: ' +
+                getErrorMessage(error)
+            );
+
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '+ Добавить запись';
+        }
+    });
+
+    // ==========================================
+    // 6. ПОИСК И ФИЛЬТРАЦИЯ
+    // ==========================================
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.trim().toLowerCase();
+
+        const filteredItems = allItems.filter(item => {
+            const title = (item.title || '').toLowerCase();
+            const details = (item.details || '').toLowerCase();
+
+            return title.includes(query) ||
+                   details.includes(query);
+        });
+
+        renderItems(filteredItems);
+    });
+
+    // ==========================================
+    // 7. ОБРАБОТКА ОШИБОК
+    // ==========================================
+
+    function getErrorMessage(error) {
+        if (!error) {
+            return 'Неизвестная ошибка.';
+        }
+
+        const code = error.code;
+
+        if (code === '42501') {
+            return 'Недостаточно прав для работы с таблицей items. Проверьте настройки RLS и политики доступа.';
+        }
+
+        if (code === '42P01') {
+            return 'Таблица items не найдена. Проверьте название таблицы.';
+        }
+
+        if (code === '23502') {
+            return 'Не заполнено обязательное поле.';
+        }
+
+        if (code === '23505') {
+            return 'Такая запись уже существует.';
+        }
+
+        if (error.message) {
+            return error.message;
+        }
+
+        return 'Проверьте подключение к интернету и настройки базы данных.';
+    }
+
+    // ==========================================
+    // 8. ЗАЩИТА ОТ HTML-ИНЪЕКЦИЙ
+    // ==========================================
+
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, function(char) {
+            const entities = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+
+            return entities[char];
+        });
+    }
+
+    // ==========================================
+    // 9. ЗАПУСК ПРИЛОЖЕНИЯ
+    // ==========================================
+
+    async function initApp() {
+        try {
+            initializeSupabase();
+            await loadItems();
+
+        } catch (error) {
+            console.error('Ошибка запуска:', error);
+
+            cardsContainer.innerHTML = `
+                <div class="empty">
+                    <div class="empty-icon">⚙️</div>
+                    <h3>Ошибка подключения</h3>
+                    <p>${escapeHTML(getErrorMessage(error))}</p>
+                </div>
+            `;
+        }
+    }
+
+    initApp();
+
+</script>
+
+</body>
+</html>
